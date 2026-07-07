@@ -64,7 +64,12 @@ function Mssql-Cli {
 
   $arguments.Add("Verbose", $true)
 
-  Invoke-SqlCmd @arguments
+  try {
+    Invoke-SqlCmd @arguments
+  } catch {
+    Write-Error "Error executing ``Invoke-SqlCmd $arguments``"
+    Write-Error $_
+  }
 }
 
 function Mssql-CliTables {
@@ -77,7 +82,12 @@ function Mssql-CliTables {
   $arguments.Add("Query", "exec sp_tables")
   $arguments.Add("Verbose", $true)
 
-  Invoke-SqlCmd @arguments | Where-Object { $_.table_owner -match 'dbo' } | ForEach-Object table_name
+  try {
+    Invoke-SqlCmd @arguments | Where-Object { $_.table_owner -match 'dbo' } | ForEach-Object table_name
+  } catch {
+    Write-Error "Error executing ``Invoke-SqlCmd $arguments``"
+    Write-Error $_
+  }
 }
 
 function Mssql-CliIndexes {
@@ -91,7 +101,12 @@ function Mssql-CliIndexes {
   $arguments.Add("Query", "exec sp_statistics $TableName")
   $arguments.Add("Verbose", $true)
 
-  Invoke-SqlCmd @arguments | Select-Object -Property index_name,type,column_name,seq_in_index | Format-Table
+  try {
+    Invoke-SqlCmd @arguments | Select-Object -Property index_name,type,column_name,seq_in_index | Format-Table
+  } catch {
+    Write-Error "Error executing ``Invoke-SqlCmd $arguments``"
+    Write-Error $_
+  }
 }
 
 function Mssql-CliFKs {
@@ -105,12 +120,17 @@ function Mssql-CliFKs {
   $arguments = Get-MssqlArguments -Server $Server -Database $Database
   $arguments.Add("Verbose", $true)
 
-  if ($OnTable) {
-    $arguments.Add("Query", "exec sp_fkeys @fktable_name=$OnTable")
-    Invoke-SqlCmd @arguments | Select-Object -Property fk_name,fkcolumn_name,pktable_name,pkcolumn_name,key_seq | Format-Table
-  } else {
-    $arguments.Add("Query", "exec sp_fkeys @pktable_name=$ToTable")
-    Invoke-SqlCmd @arguments | Select-Object -Property fk_name,pkcolumn_name,fktable_name,fkcolumn_name,key_seq | Format-Table
+  try {
+    if ($OnTable) {
+      $arguments.Add("Query", "exec sp_fkeys @fktable_name=$OnTable")
+      Invoke-SqlCmd @arguments | Select-Object -Property fk_name,fkcolumn_name,pktable_name,pkcolumn_name,key_seq | Format-Table
+    } else {
+      $arguments.Add("Query", "exec sp_fkeys @pktable_name=$ToTable")
+      Invoke-SqlCmd @arguments | Select-Object -Property fk_name,pkcolumn_name,fktable_name,fkcolumn_name,key_seq | Format-Table
+    }
+  } catch {
+    Write-Error "Error executing ``Invoke-SqlCmd $arguments``"
+    Write-Error $_
   }
 }
 
