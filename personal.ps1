@@ -97,9 +97,7 @@ try {
     --mount "type=volume,src=personal-az,dst=/root/.azure" `
     --mount "type=volume,src=personal-az-pwsh,dst=/root/.Azure" `
     --mount "type=volume,src=personal-azcache,dst=/root/.local/share/.IdentityService" `
-    --mount "type=volume,src=claude,dst=/root/.claude" `
-    --mount "type=volume,src=claude-json,dst=/root/.claude.json" `
-    --mount "type=volume,src=personal-codex,dst=/root/.codex" `
+    --mount "type=volume,src=personal-gemini,dst=/root/.gemini" `
     --mount "type=bind,src=$((get-item ~).FullName)\DockerClipBoard,dst=/clipboard" `
     --mount "type=bind,src=$($WatchPath.FullName),dst=/vscode-requests" `
     @portArgs `

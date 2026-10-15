@@ -1,5 +1,19 @@
 $script:MssqlCredentialCache = @{}
 
+function Get-KeyVaultSecret {
+  param (
+    [string][Parameter(Mandatory=$True)]$VaultName,
+    [string][Parameter(Mandatory=$True)]$Name
+  )
+
+  $value = az keyvault secret show --vault-name $VaultName --name $Name --query value --output tsv
+  # NATIVE COMMANDS DON'T THROW ON FAILURE, SO CHECK THE EXIT CODE OR AN EMPTY SECRET GETS CACHED
+  if ($LASTEXITCODE -ne 0) {
+    throw "Failed to read secret '$Name' from key vault '$VaultName'"
+  }
+  return $value
+}
+
 function Get-MssqlArguments {
   param (
     [string]$Server,
@@ -9,27 +23,27 @@ function Get-MssqlArguments {
   if ($Server -match "mssql03") {
     if (-not $script:MssqlCredentialCache.ContainsKey("mssql03")) {
       $script:MssqlCredentialCache["mssql03"] = @{
-        Server = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-SERVER -AsPlainText
-        User   = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-USER -AsPlainText
+        Server = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-SERVER
+        User   = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-USER
       }
     }
     $creds = $script:MssqlCredentialCache["mssql03"]
-    $pass = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-PASSWORD -AsPlainText
+    $pass = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-PASSWORD
     return @{ ServerInstance = $creds.Server; Username = $creds.User; Password = $pass; Database = $Database; TrustServerCertificate = $true }
   } elseif ($Server -match "mssql04") {
     if (-not $script:MssqlCredentialCache.ContainsKey("mssql04")) {
       $script:MssqlCredentialCache["mssql04"] = @{
-        Server = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-SERVER -AsPlainText
-        User   = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-USER -AsPlainText
+        Server = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-SERVER
+        User   = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-USER
       }
     }
     $creds = $script:MssqlCredentialCache["mssql04"]
-    $pass = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-PASSWORD -AsPlainText
+    $pass = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-PASSWORD
     return @{ ServerInstance = $creds.Server; Username = $creds.User; Password = $pass; Database = $Database; TrustServerCertificate = $true }
   } elseif ($Server -match "azure" -or [string]::IsNullOrEmpty($Server)) {
     if (-not $script:MssqlCredentialCache.ContainsKey("azure")) {
       $script:MssqlCredentialCache["azure"] = @{
-        Server = Get-AzKeyVaultSecret -VaultName MeaCore -Name DB-SERVER -AsPlainText
+        Server = Get-KeyVaultSecret -VaultName MeaCore -Name DB-SERVER
       }
     }
     $resolvedServer = $script:MssqlCredentialCache["azure"].Server
@@ -45,7 +59,7 @@ function Mssql-Cli {
     [String]$Server=$env:DB_SERVER_ADDRESS,
     [string]$Query,
     [string]$InputScript,
-    [string]$Variable
+    $Variable
   )
 
   $arguments = Get-MssqlArguments -Server $Server -Database $Database
@@ -148,22 +162,22 @@ function Sqlcmd-WithAuth {
   if ($Server -match "mssql03") {
     if (-not $script:MssqlCredentialCache.ContainsKey("mssql03")) {
       $script:MssqlCredentialCache["mssql03"] = @{
-        Server = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-SERVER -AsPlainText
-        User   = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-USER -AsPlainText
+        Server = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-SERVER
+        User   = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-USER
       }
     }
     $creds = $script:MssqlCredentialCache["mssql03"]
-    $pass = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-PASSWORD -AsPlainText
+    $pass = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL03-PASSWORD
     $arguments = @("-S", $creds.Server, "-U", $creds.User, "-P", $pass) + $Passthrough
   } elseif ($Server -match "mssql04") {
     if (-not $script:MssqlCredentialCache.ContainsKey("mssql04")) {
       $script:MssqlCredentialCache["mssql04"] = @{
-        Server = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-SERVER -AsPlainText
-        User   = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-USER -AsPlainText
+        Server = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-SERVER
+        User   = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-USER
       }
     }
     $creds = $script:MssqlCredentialCache["mssql04"]
-    $pass = Get-azKeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-PASSWORD -AsPlainText
+    $pass = Get-KeyVaultSecret -VaultName MeaOnPrem -Name MSSQL04-PASSWORD
     $arguments = @("-S", $creds.Server, "-U", $creds.User, "-P", $pass) + $Passthrough
   } else {
     $arguments = $Passthrough
