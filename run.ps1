@@ -122,7 +122,6 @@ try {
     --mount "type=bind,src=$azurePath,dst=/root/.azure" `
     --mount "type=bind,src=$azCachePath,dst=/root/.local/share/.IdentityService" `
     --mount "type=volume,src=claude,dst=/root/.claude" `
-    --mount "type=volume,src=claude-json,dst=/claudejsonvolume" `
     --mount "type=volume,src=codex,dst=/root/.codex" `
     --mount "type=bind,src=$((get-item ~).FullName)\DockerClipBoard,dst=/clipboard" `
     --mount "type=bind,src=$($WatchPath.FullName),dst=/vscode-requests" `

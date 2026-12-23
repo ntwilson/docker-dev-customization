@@ -102,8 +102,6 @@ def main():
         "--mount",
         "type=volume,src=claude,dst=/root/.claude",
         "--mount",
-        "type=volume,src=claude-json,dst=/root/.claude.json",
-        "--mount",
         "type=volume,src=codex,dst=/root/.codex",
         "--mount",
         f"type=bind,src={docker_clipboard_dir},dst=/clipboard",

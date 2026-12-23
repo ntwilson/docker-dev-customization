@@ -42,6 +42,7 @@ docker run -it \\
   --mount "type=volume,src=nuget,dst=/root/.nuget" \\
   --mount "type=volume,src=nuget-share,dst=/root/.local/share/NuGet" \\
   --mount "type=volume,src=uv,dst=/root/.local/share/uv" \\
+  --mount "type=volume,src=claude,dst=/root/.claude" \\
   --mount "type=volume,src=powershell-history,dst=/root/.local/share/powershell/PSReadLine" \\
   --mount "type=volume,src=az,dst=/root/.azure" \\
   --mount "type=volume,src=az-pwsh,dst=/root/.Azure" \\
