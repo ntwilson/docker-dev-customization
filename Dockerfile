@@ -5,13 +5,15 @@ FROM ${BASE_IMAGE}
 RUN apt update && \
     apt install \
     less \
-    azcopy \
     time
 
 # install ncdu
-RUN curl -LO https://dev.yorhel.nl/download/ncdu-2.7-linux-x86_64.tar.gz && \
-    tar -C /opt -xzf ncdu-2.7-linux-x86_64.tar.gz && \
-    rm ncdu-2.7-linux-x86_64.tar.gz
+# NOT APT: UBUNTU'S PACKAGE IS THE OLD 1.X C VERSION
+RUN NCDU="$(curl -fsSL https://dev.yorhel.nl/ncdu | grep -o 'ncdu-[0-9.]*-linux-x86_64' | sort -V | tail -1)" && \
+    test -n "$NCDU" && \
+    curl -fLO "https://dev.yorhel.nl/download/$NCDU.tar.gz" && \
+    tar -C /opt -xzf "$NCDU.tar.gz" && \
+    rm "$NCDU.tar.gz"
 
 
 RUN npm install -g purescript purescript-language-server pyright && \
@@ -59,16 +61,6 @@ RUN pipx inject xonsh pyodbc && \
 
 # `docker build --build-arg CACHEBUST=$(date +%s) ntw .` to install the newest AI tools without invalidating the whole cache
 ARG CACHEBUST=1
-
-# install claude code
-RUN curl -fsSL https://claude.ai/install.sh | bash
-
-RUN mkdir /claudejsonvolume && \
-    mv /root/.claude.json /claudejsonvolume/.claude.json && \
-    ln -s /claudejsonvolume/.claude.json /root/.claude.json
-
-# install codex
-RUN npm i -g @openai/codex
 
 COPY ./ntwilson.omp.json /root/.config/oh-my-posh/ntwilson.omp.json
 

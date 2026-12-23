@@ -90,7 +90,7 @@ try {
     --mount "type=volume,src=nuget-config,dst=/root/.config/NuGet" `
     --mount "type=volume,src=nuget,dst=/root/.nuget" `
     --mount "type=volume,src=nuget-share,dst=/root/.local/share/NuGet" `
-    --mount "type=volume,src=pdm,dst=/root/.local/share/pdm" `
+    --mount "type=volume,src=uv,dst=/root/.local/share/uv" `
     --mount "type=volume,src=nvim,dst=/root/.local/share/nvim" `
     --mount "type=volume,src=personal-powershell-history,dst=/root/.local/share/powershell/PSReadLine" `
     --mount "type=volume,src=personal-xonsh-history,dst=/root/.local/share/xonsh/history_json/" `

@@ -81,7 +81,7 @@ def get_secret(vault_name: str, key_name: str) -> str:
     return retrieved_secret.value
 
 def get_conn(server, database):
-  driver = "{ODBC Driver 17 for SQL Server}"
+  driver = "{ODBC Driver 18 for SQL Server}"
   if "mssql04" in server:
     username = get_secret("MeaOnPrem", "MSSQL04-USER")
     password = get_secret("MeaOnPrem", "MSSQL04-PASSWORD")

@@ -67,7 +67,7 @@ def main():
         "--mount",
         "type=volume,src=nuget-share,dst=/root/.local/share/NuGet",
         "--mount",
-        "type=volume,src=pdm,dst=/root/.local/share/pdm",
+        "type=volume,src=uv,dst=/root/.local/share/uv",
         "--mount",
         "type=volume,src=nvim,dst=/root/.local/share/nvim",
         "--mount",
